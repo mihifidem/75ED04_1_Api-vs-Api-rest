@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: tareas_db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-tareas_db}
+      POSTGRES_USER: ${DB_USER:-tareas_user}
+      POSTGRES_PASSWORD: ${DB_PASS:-secreto123}
+    ports:
+      - "5433:5432"                       # expone Postgres a tu host
+    volumes:
+      - db_data:/var/lib/postgresql/data  # persistencia
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql:ro  # crea tabla + datos
+
+  # (Opcional) GUI ligera para ver la BD en navegador
+  adminer:
+    image: adminer:4
+    container_name: adminer_ui
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  db_data:
+
